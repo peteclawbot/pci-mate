@@ -1,0 +1,1456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PCI Mate - Property Inspection</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Material Design 2 Dark Theme */
+            --primary: #BB86FC;
+            --primary-variant: #3700B3;
+            --secondary: #03DAC6;
+            --background: #121212;
+            --surface: #1E1E1E;
+            --error: #CF6679;
+            --on-primary: #000000;
+            --on-secondary: #000000;
+            --on-background: #FFFFFF;
+            --on-surface: #FFFFFF;
+            --on-error: #000000;
+            
+            /* Legacy aliases */
+            --bg-primary: #121212;
+            --bg-secondary: #1E1E1E;
+            --bg-card: #1E1E1E;
+            --bg-card-hover: #2D2D2D;
+            --border: #333333;
+            --border-light: #444444;
+            --text-primary: #FFFFFF;
+            --text-secondary: #B0B0B0;
+            --text-muted: #707070;
+            --accent: #BB86FC;
+            --accent-hover: #D4AAFF;
+            --accent-glow: rgba(187, 134, 252, 0.3);
+            --success: #03DAC6;
+            --warning: #FFB74D;
+            --danger: #CF6679;
+            --info: #64B5F6;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+        
+        /* Header */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 64px;
+            background: rgba(10, 10, 15, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            z-index: 100;
+        }
+        
+        .header-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .header-logo {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-variant));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+        
+        .header-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .header-actions {
+            display: flex;
+            gap: 12px;
+        }
+        
+        /* Main Content */
+        .main {
+            padding-top: 80px;
+            padding-bottom: 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding-left: 24px;
+            padding-right: 24px;
+        }
+        
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 500;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: var(--accent-hover);
+            transform: translateY(-1px);
+        }
+        
+        .btn-secondary {
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+        
+        .btn-secondary:hover {
+            background: var(--bg-card-hover);
+            border-color: var(--border-light);
+        }
+        
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+        
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+        
+        /* Cards */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            transition: all 0.2s;
+        }
+        
+        .card:hover {
+            border-color: var(--border-light);
+        }
+        
+        /* Property Card */
+        .property-card {
+            cursor: pointer;
+        }
+        
+        .property-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        
+        .property-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 16px;
+        }
+        
+        .property-name {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        
+        .property-address {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+        
+        .property-meta {
+            display: flex;
+            gap: 16px;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+        }
+        
+        .property-meta-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+        
+        /* Status Badge */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .badge-success {
+            background: rgba(34, 197, 94, 0.15);
+            color: var(--success);
+        }
+        
+        .badge-warning {
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--warning);
+        }
+        
+        .badge-danger {
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--danger);
+        }
+        
+        .badge-info {
+            background: rgba(59, 130, 246, 0.15);
+            color: var(--info);
+        }
+        
+        /* Grid */
+        .grid {
+            display: grid;
+            gap: 20px;
+        }
+        
+        .grid-2 {
+            grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+        }
+        
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 12px 16px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+        
+        .form-input::placeholder {
+            color: var(--text-muted);
+        }
+        
+        textarea.form-input {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        select.form-input {
+            cursor: pointer;
+        }
+        
+        /* Checklist */
+        .checklist-item {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            margin-bottom: 8px;
+            overflow: hidden;
+            transition: all 0.2s;
+        }
+        
+        .checklist-item:hover {
+            border-color: var(--border-light);
+        }
+        
+        .checklist-item.checked {
+            opacity: 0.6;
+        }
+        
+        .checklist-main {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 16px;
+            cursor: pointer;
+        }
+        
+        .checklist-checkbox {
+            width: 22px;
+            height: 22px;
+            border: 2px solid var(--border-light);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+        
+        .checklist-item.checked .checklist-checkbox {
+            background: var(--success);
+            border-color: var(--success);
+        }
+        
+        .checklist-content {
+            flex: 1;
+        }
+        
+        .checklist-title {
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 2px;
+        }
+        
+        .checklist-item.checked .checklist-title {
+            text-decoration: line-through;
+            color: var(--text-muted);
+        }
+        
+        .checklist-category {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+        
+        .checklist-help {
+            padding: 0 16px 16px 52px;
+            display: none;
+        }
+        
+        .checklist-item.expanded .checklist-help {
+            display: block;
+        }
+        
+        .checklist-help-content {
+            background: var(--bg-primary);
+            border-radius: 10px;
+            padding: 14px;
+        }
+        
+        .checklist-help-text {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+            line-height: 1.6;
+        }
+        
+        .checklist-compliance {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            padding: 10px 12px;
+            background: rgba(245, 158, 11, 0.1);
+            border-radius: 8px;
+        }
+        
+        .checklist-compliance-icon {
+            color: var(--warning);
+            font-size: 14px;
+        }
+        
+        .checklist-compliance-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .checklist-compliance-ref {
+            font-size: 13px;
+            color: var(--warning);
+            font-weight: 500;
+        }
+        
+        .checklist-toggle {
+            color: var(--text-muted);
+            font-size: 12px;
+            padding: 4px 8px;
+            background: var(--bg-card);
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+        
+        .checklist-item:hover .checklist-toggle {
+            background: var(--bg-card-hover);
+        }
+        
+        .checklist-item.expanded .checklist-toggle {
+            background: var(--accent);
+            color: white;
+        }
+        
+        /* Progress Bar */
+        .progress-bar {
+            height: 6px;
+            background: var(--bg-secondary);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 3px;
+            transition: width 0.3s;
+        }
+        
+        /* Room Card */
+        .room-card {
+            cursor: pointer;
+            position: relative;
+        }
+        
+        .room-card:hover {
+            border-color: var(--accent);
+        }
+        
+        .room-status {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+        }
+        
+        .room-name {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .room-stats {
+            display: flex;
+            gap: 16px;
+            margin-top: 12px;
+        }
+        
+        .room-stat {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+        
+        /* Defect Card */
+        .defect-card {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px;
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            margin-bottom: 8px;
+        }
+        
+        .defect-severity {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+        
+        .defect-severity.critical {
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--danger);
+        }
+        
+        .defect-severity.major {
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--warning);
+        }
+        
+        .defect-severity.minor {
+            background: rgba(59, 130, 246, 0.15);
+            color: var(--info);
+        }
+        
+        .defect-severity.cosmetic {
+            background: rgba(160, 160, 176, 0.15);
+            color: var(--text-secondary);
+        }
+        
+        .defect-content {
+            flex: 1;
+        }
+        
+        .defect-category {
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 2px;
+        }
+        
+        .defect-description {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+        
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.2s;
+        }
+        
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .modal {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            width: 100%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            transform: scale(0.95);
+            transition: transform 0.2s;
+        }
+        
+        .modal-overlay.active .modal {
+            transform: scale(1);
+        }
+        
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .modal-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .modal-close {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: var(--bg-secondary);
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            transition: all 0.2s;
+        }
+        
+        .modal-close:hover {
+            background: var(--bg-card-hover);
+            color: var(--text-primary);
+        }
+        
+        .modal-body {
+            padding: 24px;
+        }
+        
+        .modal-footer {
+            display: flex;
+            gap: 12px;
+            padding: 20px 24px;
+            border-top: 1px solid var(--border);
+        }
+        
+        .modal-footer .btn {
+            flex: 1;
+        }
+        
+        /* View transitions */
+        .view {
+            display: none;
+        }
+        
+        .view.active {
+            display: block;
+        }
+        
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+        
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+        
+        .empty-state-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .empty-state-text {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 24px;
+        }
+        
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .animate-in {
+            animation: fadeIn 0.3s ease forwards;
+        }
+        
+        /* Summary Stats */
+        .summary-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+        
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 18px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 4px;
+        }
+        
+        /* Room Progress */
+        .room-progress {
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+        }
+        
+        .room-progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .room-progress-text {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+        
+        .room-progress-count {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--accent);
+        }
+        
+        /* Checklist header */
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+        
+        .section-title {
+            font-size: 20px;
+            font-weight: 600;
+        }
+        
+        /* Notes section */
+        .notes-section {
+            margin-top: 24px;
+        }
+        
+        /* Back button */
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--text-secondary);
+            font-size: 14px;
+            cursor: pointer;
+            margin-bottom: 24px;
+            transition: color 0.2s;
+        }
+        
+        .back-btn:hover {
+            color: var(--text-primary);
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+            
+            .header {
+                padding: 0 16px;
+            }
+            
+            .main {
+                padding-left: 16px;
+                padding-right: 16px;
+            }
+            
+            .modal {
+                margin: 16px;
+                max-height: calc(100vh - 32px);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-brand">
+            <div class="header-logo">✓</div>
+            <span class="header-title">PCI Mate</span>
+        </div>
+        <div class="header-actions">
+            <button class="btn btn-secondary" onclick="showAddPropertyModal()">+ New Inspection</button>
+        </div>
+    </header>
+    
+    <!-- Main Content -->
+    <main class="main">
+        <!-- Properties View -->
+        <div id="properties-view" class="view active">
+            <div class="summary-stats animate-in">
+                <div class="stat-card">
+                    <div class="stat-value" id="stat-properties">0</div>
+                    <div class="stat-label">Properties</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="stat-rooms">0</div>
+                    <div class="stat-label">Rooms</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="stat-defects">0</div>
+                    <div class="stat-label">Defects</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="stat-complete">0%</div>
+                    <div class="stat-label">Complete</div>
+                </div>
+            </div>
+            
+            <div class="section-header">
+                <h2 class="section-title">Inspections</h2>
+            </div>
+            
+            <div id="properties-grid" class="grid grid-2">
+                <!-- Properties will be rendered here -->
+            </div>
+            
+            <div id="empty-properties" class="card empty-state" style="display: none;">
+                <div class="empty-state-icon">📋</div>
+                <h3 class="empty-state-title">No inspections yet</h3>
+                <p class="empty-state-text">Start by adding your first property inspection</p>
+                <button class="btn btn-primary" onclick="showAddPropertyModal()">+ New Inspection</button>
+            </div>
+        </div>
+        
+        <!-- Property Detail View -->
+        <div id="property-view" class="view">
+            <div class="back-btn" onclick="showPropertiesView()">← Back to Inspections</div>
+            
+            <div id="property-detail-header" class="animate-in">
+                <!-- Property header will be rendered here -->
+            </div>
+            
+            <div class="section-header" style="margin-top: 32px;">
+                <h2 class="section-title">Rooms</h2>
+                <button class="btn btn-secondary" onclick="showAddRoomModal()">+ Add Room</button>
+            </div>
+            
+            <div id="rooms-grid" class="grid grid-2">
+                <!-- Rooms will be rendered here -->
+            </div>
+        </div>
+        
+        <!-- Room Detail View -->
+        <div id="room-view" class="view">
+            <div class="back-btn" onclick="showPropertyView()">← Back to Property</div>
+            
+            <div id="room-detail-header" class="animate-in">
+                <!-- Room header will be rendered here -->
+            </div>
+            
+            <div class="section-header" style="margin-top: 24px;">
+                <h2 class="section-title">Inspection Checklist</h2>
+                <span id="checklist-progress" class="badge badge-info"></span>
+            </div>
+            
+            <div id="checklist-container">
+                <!-- Checklist items will be rendered here -->
+            </div>
+            
+            <div class="section-header" style="margin-top: 32px;">
+                <h2 class="section-title">Defects</h2>
+                <button class="btn btn-secondary" onclick="showAddDefectModal()">+ Add Defect</button>
+            </div>
+            
+            <div id="defects-container">
+                <!-- Defects will be rendered here -->
+            </div>
+            
+            <div class="notes-section">
+                <h2 class="section-title" style="margin-bottom: 16px;">Notes</h2>
+                <textarea id="room-notes" class="form-input" placeholder="Add notes about this room..." onchange="updateRoomNotes()"></textarea>
+            </div>
+        </div>
+    </main>
+    
+    <!-- Add Property Modal -->
+    <div id="add-property-modal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">New Inspection</h3>
+                <button class="modal-close" onclick="closeModal('add-property-modal')">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Property Name</label>
+                    <input type="text" id="property-name" class="form-input" placeholder="e.g. 123 Smith Street">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Address</label>
+                    <input type="text" id="property-address" class="form-input" placeholder="Full street address">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Inspector Name</label>
+                    <input type="text" id="inspector-name" class="form-input" placeholder="Your name">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('add-property-modal')">Cancel</button>
+                <button class="btn btn-primary" onclick="addProperty()">Create Inspection</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Add Room Modal -->
+    <div id="add-room-modal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Add Room</h3>
+                <button class="modal-close" onclick="closeModal('add-room-modal')">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Room Type</label>
+                    <select id="room-type" class="form-input">
+                        <option value="Living Room">Living Room</option>
+                        <option value="Kitchen">Kitchen</option>
+                        <option value="Master Bedroom">Master Bedroom</option>
+                        <option value="Bedroom 2">Bedroom 2</option>
+                        <option value="Bedroom 3">Bedroom 3</option>
+                        <option value="Bedroom 4">Bedroom 4</option>
+                        <option value="Bathroom">Bathroom</option>
+                        <option value="Ensuite">Ensuite</option>
+                        <option value="Toilet">Toilet</option>
+                        <option value="Laundry">Laundry</option>
+                        <option value="Garage">Garage</option>
+                        <option value="Balcony">Balcony</option>
+                        <option value="Hallway">Hallway</option>
+                        <option value="Dining Room">Dining Room</option>
+                        <option value="Study">Study</option>
+                        <option value="Patio">Patio</option>
+                        <option value="External">External</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('add-room-modal')">Cancel</button>
+                <button class="btn btn-primary" onclick="addRoom()">Add Room</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Add Defect Modal -->
+    <div id="add-defect-modal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Add Defect</h3>
+                <button class="modal-close" onclick="closeModal('add-defect-modal')">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Category</label>
+                    <select id="defect-category" class="form-input">
+                        <option value="Structural">Structural</option>
+                        <option value="Waterproofing">Waterproofing</option>
+                        <option value="Electrical">Electrical</option>
+                        <option value="Plumbing">Plumbing</option>
+                        <option value="Finishes">Finishes</option>
+                        <option value="Windows & Doors">Windows & Doors</option>
+                        <option value="Flooring">Flooring</option>
+                        <option value="Ceiling">Ceiling</option>
+                        <option value="Paint">Paint</option>
+                        <option value="Fixtures">Fixtures</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Severity</label>
+                    <select id="defect-severity" class="form-input">
+                        <option value="critical">Critical</option>
+                        <option value="major">Major</option>
+                        <option value="minor">Minor</option>
+                        <option value="cosmetic">Cosmetic</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Description</label>
+                    <textarea id="defect-description" class="form-input" placeholder="Describe the defect..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Location in Room</label>
+                    <input type="text" id="defect-location" class="form-input" placeholder="e.g. Near the sink">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('add-defect-modal')">Cancel</button>
+                <button class="btn btn-danger" onclick="addDefect()">Add Defect</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============ DATA STORE ============
+        let data = {
+            properties: []
+        };
+        
+        let currentPropertyId = null;
+        let currentRoomId = null;
+        
+        // ============ CHECKLIST DATA ============
+        const checklistData = {
+            general: [
+                { title: "Room accessible and safe to enter", helpText: "Ensure the room is free from hazards, obstructions, and dangerous materials before inspection.", compliance: "WHS Regulations 2017; BCA Section D" },
+                { title: "Walls free from cracks or damage", helpText: "Check for structural cracks, peeling paint, water stains, or surface damage. Cracks wider than 5mm may indicate structural issues.", compliance: "AS 2870-2011; NCC Vol 2 Clause 3.3.1" },
+                { title: "Ceiling in good condition", helpText: "Check for cracks, sagging, water stains, or signs of damage. Pay attention to cornices and architraves.", compliance: "NCC Vol 2 Clause 3.4.1; AS/NZS 2785" },
+                { title: "Flooring stable and level", helpText: "Check for squeaking, movement, uneven surfaces, damage, or wear. Ensure floor coverings are securely fixed.", compliance: "NCC Vol 2 Clause 3.3.2; AS 1884" },
+                { title: "Light switches function correctly", helpText: "Test all light switches to ensure lights operate as expected. Check for flickering or buzzing.", compliance: "AS/NZS 3000:2018 Clause 4.5" },
+                { title: "Powerpoints fitted correctly and operate", helpText: "Verify all GPOs are securely fitted, undamaged, and test each outlet with a socket tester or device.", compliance: "AS/NZS 3000:2018 Clauses 4.5 & 6.3" },
+                { title: "Safety switches (RCD) tested", helpText: "Press the test button on each RCD to confirm it trips correctly. Should trip within 30ms.", compliance: "AS/NZS 3000:2018 Clause 2.6.3" },
+                { title: "Taps operate without leaks", helpText: "Turn each tap on and off, checking for drips, leaks at connections, and smooth operation. Check under sinks for leaks.", compliance: "AS/NZS 3500.1:2021 Clause 4.3" },
+                { title: "Drains flow freely without blockage", helpText: "Run water in each drain to verify free-flowing drainage. Check for slow drainage, gurgling sounds, or odors.", compliance: "AS/NZS 3500.2:2021 Clause 4.5" },
+                { title: "No water pooling in drainage areas", helpText: "Check that external drainage is clear, water flows away from structures, and no pooling occurs within 1m of foundations.", compliance: "AS/NZS 3500.1:2021 Clause 5.6" },
+                { title: "No signs of dampness or mold", helpText: "Check walls, floors, and corners for moisture damage, mold growth, or musty odors which may indicate concealed water issues.", compliance: "NCC Vol 2 Clause 3.8.1; AS/NZS 3666.1" },
+                { title: "Paintwork in good condition", helpText: "Check for peeling, flaking, bubbling, or discoloration. Note any areas requiring repainting or touch-ups.", compliance: "AS 2311-2017; NCC Vol 2 Clause 3.4.5" }
+            ],
+            kitchen: [
+                { title: "Benchtop in good condition", helpText: "Check for chips, cracks, burns, or delamination. Verify bench is securely fixed to cabinetry.", compliance: "NCC Vol 2 Clause 3.3.5; AS/NZS 4662" },
+                { title: "Cabinet doors and drawers operate correctly", helpText: "Open and close all cabinets and drawers. Check hinges, handles, and soft-close mechanisms if fitted.", compliance: "AS/NZS 4662; NCC Vol 2 Clause 3.3.5" },
+                { title: "Rangehood/exhaust fan functions", helpText: "Turn on rangehood to verify fan operation, lighting, and extraction. Check filters are clean.", compliance: "AS/NZS 3000:2018 Clause 4.5; NCC Vol 2 Clause 3.8.5" },
+                { title: "Oven/cooktop functions correctly", helpText: "Test all cooktop elements and oven functions. Verify ignition on gas cooktops.", compliance: "AS/NZS 3000:2018 Clause 6.2; AS 4552-2005" },
+                { title: "Sink and taps in good working order", helpText: "Check for chips, stains, or damage to sink. Verify mixer tap operation. Check under-sink plumbing for leaks.", compliance: "AS/NZS 3500.1:2021 Clause 4.3; AS 2022-2019" }
+            ],
+            bathroom: [
+                { title: "Toilet operates without leaks", helpText: "Flush toilet multiple times. Check for leaks at base, cistern, and supply line. Verify secure fixing to floor.", compliance: "AS/NZS 3500.4:2021 Clause 4.4" },
+                { title: "Shower/bath functions correctly", helpText: "Test shower pressure, temperature control, and drainage. Check for leaks around shower screen and grout condition.", compliance: "AS/NZS 3500.4:2021 Clause 4.6; AS 3746-2004" },
+                { title: "Vanity and basin in good condition", helpText: "Check basin for chips or cracks. Verify vanity is securely fixed and doors/drawers operate correctly.", compliance: "NCC Vol 2 Clause 3.3.5; AS 2181-2008" },
+                { title: "Exhaust fan functions", helpText: "Turn on exhaust fan to verify operation. Check that it effectively removes steam/moisture.", compliance: "AS/NZS 3000:2018 Clause 4.5; NCC Vol 2 Clause 3.8.5" },
+                { title: "Waterproofing intact", helpText: "Check for signs of water damage, mold, or deterioration around shower area. Look for peeling sealants or cracked grout.", compliance: "AS 3746-2004; NCC Vol 2 Clause 3.8.1" }
+            ],
+            bedroom: [
+                { title: "Wardrobe/built-in robes function correctly", helpText: "Check sliding or hingeddoors operate smoothly. Verify internal shelving and hanging rails are secure.", compliance: "NCC Vol 2 Clause 3.3.5" },
+                { title: "Window coverings (if fitted) operate", helpText: "Test all blinds, curtains, or shutters for smooth operation. Check mounting brackets are secure.", compliance: "NCC Vol 2 Clause 3.5.3" }
+            ],
+            garage: [
+                { title: "Garage door operates correctly", helpText: "Test manual and automatic operation. Check safety sensors, balance, and smooth movement. Verify locking mechanism.", compliance: "AS/NZS 3000:2018 Clause 4.5; AS 4505-2012" },
+                { title: "Electrical outlets (if fitted) function", helpText: "Test all powerpoints in garage. Check for weatherproof outlet covers if exposed.", compliance: "AS/NZS 3000:2018 Clause 6.3; AS/NZS 3123" }
+            ]
+        };
+        
+        function getRoomChecklist(roomName) {
+            const name = roomName.toLowerCase();
+            let items = [...checklistData.general];
+            
+            if (name.includes('kitchen')) items = items.concat(checklistData.kitchen);
+            if (name.includes('bathroom') || name.includes('ensuite')) items = items.concat(checklistData.bathroom);
+            if (name.includes('bedroom')) items = items.concat(checklistData.bedroom);
+            if (name.includes('garage')) items = items.concat(checklistData.garage);
+            
+            return items.map((item, index) => ({
+                id: index,
+                title: item.title,
+                isChecked: false,
+                helpText: item.helpText,
+                complianceReference: item.compliance,
+                category: 'General'
+            }));
+        }
+        
+        // ============ LOCAL STORAGE ============
+        function saveData() {
+            localStorage.setItem('pcimate_data', JSON.stringify(data));
+        }
+        
+        function loadData() {
+            const stored = localStorage.getItem('pcimate_data');
+            if (stored) {
+                data = JSON.parse(stored);
+            }
+        }
+        
+        // ============ MODAL HANDLING ============
+        function showModal(id) {
+            document.getElementById(id).classList.add('active');
+        }
+        
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+        }
+        
+        function showAddPropertyModal() {
+            document.getElementById('property-name').value = '';
+            document.getElementById('property-address').value = '';
+            document.getElementById('inspector-name').value = '';
+            showModal('add-property-modal');
+        }
+        
+        function showAddRoomModal() {
+            document.getElementById('room-type').value = 'Living Room';
+            showModal('add-room-modal');
+        }
+        
+        function showAddDefectModal() {
+            document.getElementById('defect-category').value = 'Structural';
+            document.getElementById('defect-severity').value = 'minor';
+            document.getElementById('defect-description').value = '';
+            document.getElementById('defect-location').value = '';
+            showModal('add-defect-modal');
+        }
+        
+        // ============ VIEW NAVIGATION ============
+        function showView(viewId) {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.getElementById(viewId).classList.add('active');
+        }
+        
+        function showPropertiesView() {
+            showView('properties-view');
+            renderProperties();
+        }
+        
+        function showPropertyView() {
+            showView('property-view');
+            renderPropertyDetail();
+        }
+        
+        function showRoomView() {
+            showView('room-view');
+            renderRoomDetail();
+        }
+        
+        // ============ RENDER FUNCTIONS ============
+        function renderProperties() {
+            const grid = document.getElementById('properties-grid');
+            const empty = document.getElementById('empty-properties');
+            
+            // Update stats
+            let totalRooms = 0;
+            let totalDefects = 0;
+            let completedRooms = 0;
+            data.properties.forEach(p => {
+                totalRooms += p.rooms.length;
+                p.rooms.forEach(r => {
+                    totalDefects += r.defects.length;
+                    if (r.isComplete) completedRooms++;
+                });
+            });
+            
+            document.getElementById('stat-properties').textContent = data.properties.length;
+            document.getElementById('stat-rooms').textContent = totalRooms;
+            document.getElementById('stat-defects').textContent = totalDefects;
+            document.getElementById('stat-complete').textContent = totalRooms > 0 ? Math.round((completedRooms / totalRooms) * 100) + '%' : '0%';
+            
+            if (data.properties.length === 0) {
+                grid.style.display = 'none';
+                empty.style.display = 'block';
+                return;
+            }
+            
+            grid.style.display = 'grid';
+            empty.style.display = 'none';
+            
+            grid.innerHTML = data.properties.map(property => {
+                const completedRooms = property.rooms.filter(r => r.isComplete).length;
+                const totalDefects = property.rooms.reduce((sum, r) => sum + r.defects.length, 0);
+                const hasDefects = totalDefects > 0;
+                
+                return `
+                    <div class="card property-card" onclick="openProperty('${property.id}')">
+                        <div class="property-header">
+                            <div>
+                                <div class="property-name">${property.name}</div>
+                                <div class="property-address">${property.address}</div>
+                            </div>
+                            ${hasDefects ? '<span class="badge badge-danger">Has Defects</span>' : '<span class="badge badge-success">Complete</span>'}
+                        </div>
+                        <div class="property-meta">
+                            <div class="property-meta-item">📅 ${new Date(property.date).toLocaleDateString()}</div>
+                            <div class="property-meta-item">🚪 ${property.rooms.length} rooms</div>
+                            <div class="property-meta-item">✓ ${completedRooms}/${property.rooms.length}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        function renderPropertyDetail() {
+            const property = data.properties.find(p => p.id === currentPropertyId);
+            if (!property) return;
+            
+            document.getElementById('property-detail-header').innerHTML = `
+                <div class="card animate-in">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                        <div>
+                            <h1 style="font-size: 24px; font-weight: 700; margin-bottom: 8px;">${property.name}</h1>
+                            <p style="color: var(--text-secondary); margin-bottom: 4px;">${property.address}</p>
+                            <p style="color: var(--text-muted); font-size: 13px;">Inspector: ${property.inspector}</p>
+                        </div>
+                        <button class="btn btn-danger" onclick="deleteProperty('${property.id}')">Delete</button>
+                    </div>
+                </div>
+            `;
+            
+            const grid = document.getElementById('rooms-grid');
+            if (property.rooms.length === 0) {
+                grid.innerHTML = '<div class="card empty-state"><p style="color: var(--text-secondary);">No rooms added yet. Click "+ Add Room" to begin.</p></div>';
+            } else {
+                grid.innerHTML = property.rooms.map(room => {
+                    const checkedCount = room.checklistItems.filter(c => c.isChecked).length;
+                    const totalCount = room.checklistItems.length;
+                    const progress = totalCount > 0 ? (checkedCount / totalCount) * 100 : 0;
+                    
+                    return `
+                        <div class="card room-card" onclick="openRoom('${room.id}')">
+                            <div class="room-status">
+                                ${room.isComplete ? '<span class="badge badge-success">Complete</span>' : ''}
+                            </div>
+                            <div class="room-name">${room.roomName}</div>
+                            <div class="room-stats">
+                                <div class="room-stat">✓ ${checkedCount}/${totalCount}</div>
+                                <div class="room-stat">⚠ ${room.defects.length} defects</div>
+                            </div>
+                            <div class="room-progress">
+                                <div class="room-progress-header">
+                                    <span class="room-progress-text">Progress</span>
+                                    <span class="room-progress-count">${Math.round(progress)}%</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: ${progress}%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+        
+        function renderRoomDetail() {
+            const property = data.properties.find(p => p.id === currentPropertyId);
+            if (!property) return;
+            const room = property.rooms.find(r => r.id === currentRoomId);
+            if (!room) return;
+            
+            const checkedCount = room.checklistItems.filter(c => c.isChecked).length;
+            const totalCount = room.checklistItems.length;
+            const progress = totalCount > 0 ? (checkedCount / totalCount) * 100 : 0;
+            
+            document.getElementById('room-detail-header').innerHTML = `
+                <div class="card animate-in">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <h1 style="font-size: 24px; font-weight: 700;">${room.roomName}</h1>
+                            <p style="color: var(--text-secondary); margin-top: 4px;">${property.name}</p>
+                        </div>
+                        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                            <span style="color: var(--text-secondary);">Complete</span>
+                            <input type="checkbox" ${room.isComplete ? 'checked' : ''} onchange="toggleRoomComplete(this)" style="width: 20px; height: 20px; accent-color: var(--success);">
+                        </label>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('checklist-progress').textContent = `${checkedCount}/${totalCount}`;
+            
+            document.getElementById('checklist-container').innerHTML = room.checklistItems.map(item => `
+                <div class="checklist-item ${item.isChecked ? 'checked' : ''}" id="checklist-${item.id}">
+                    <div class="checklist-main" onclick="toggleChecklistItem('${item.id}')">
+                        <div class="checklist-checkbox">
+                            ${item.isChecked ? '✓' : ''}
+                        </div>
+                        <div class="checklist-content">
+                            <div class="checklist-title">${item.title}</div>
+                            <div class="checklist-category">${item.category}</div>
+                        </div>
+                        <div class="checklist-toggle" onclick="event.stopPropagation(); toggleChecklistExpand('${item.id}')">
+                            ${item.isChecked ? '' : '?'}
+                        </div>
+                    </div>
+                    <div class="checklist-help">
+                        <div class="checklist-help-content">
+                            <div class="checklist-help-text">${item.helpText}</div>
+                            <div class="checklist-compliance">
+                                <span class="checklist-compliance-icon">📋</span>
+                                <div>
+                                    <div class="checklist-compliance-label">Compliance Reference</div>
+                                    <div class="checklist-compliance-ref">${item.complianceReference}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            
+            document.getElementById('room-notes').value = room.notes || '';
+            
+            document.getElementById('defects-container').innerHTML = room.defects.length === 0 
+                ? '<p style="color: var(--text-muted); text-align: center; padding: 20px;">No defects recorded</p>'
+                : room.defects.map(defect => `
+                    <div class="defect-card">
+                        <div class="defect-severity ${defect.severity}">
+                            ${defect.severity === 'critical' ? '⚠' : defect.severity === 'major' ? '!' : defect.severity === 'minor' ? '○' : '·'}
+                        </div>
+                        <div class="defect-content">
+                            <div class="defect-category">${defect.category}</div>
+                            <div class="defect-description">${defect.description}</div>
+                            ${defect.locationInRoom ? `<div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">📍 ${defect.locationInRoom}</div>` : ''}
+                        </div>
+                        <button class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;" onclick="deleteDefect('${defect.id}')">×</button>
+                    </div>
+                `).join('');
+        }
+        
+        // ============ DATA OPERATIONS ============
+        function addProperty() {
+            const name = document.getElementById('property-name').value.trim();
+            const address = document.getElementById('property-address').value.trim();
+            const inspector = document.getElementById('inspector-name').value.trim();
+            
+            if (!name) {
+                alert('Please enter a property name');
+                return;
+            }
+            
+            data.properties.push({
+                id: Date.now().toString(),
+                name,
+                address: address || 'No address',
+                inspector: inspector || 'Anonymous',
+                date: new Date().toISOString(),
+                rooms: []
+            });
+            
+            saveData();
+            closeModal('add-property-modal');
+            renderProperties();
+        }
+        
+        function deleteProperty(id) {
+            if (!confirm('Delete this inspection? This cannot be undone.')) return;
+            data.properties = data.properties.filter(p => p.id !== id);
+            saveData();
+            showPropertiesView();
+        }
+        
+        function openProperty(id) {
+            currentPropertyId = id;
+            showPropertyView();
+        }
+        
+        function addRoom() {
+            const property = data.properties.find(p => p.id === currentPropertyId);
+            if (!property) return;
+            
+            const roomType = document.getElementById('room-type').value;
+            
+            property.rooms.push({
+                id: Date.now().toString(),
+                roomName: roomType,
+                defects: [],
+                notes: '',
+                isComplete: false,
+                checklistItems: getRoomChecklist(roomType)
+            });
+            
+            saveData();
+            closeModal('add-room-modal');
+            renderPropertyDetail();
+        }
+        
+        function openRoom(id) {
+            currentRoomId = id;
+            showRoomView();
+        }
+        
+        function toggleChecklistItem(id) {
+            const property = data.properties.find(p => p.id === currentPropertyId);
+            if (!property) return;
+            const room = property.rooms.find(r => r.id === currentRoomId);
+            if (!room) return;
+            
+            const item = room.checklistItems.find(c => c.id.toString() === id.toString());
+            if (item) {
+                item.isChecked = !item.isChecked;
+                saveData();
+                renderRoomDetail();
+            }
+        }
+        
+        function toggleChecklistExpand(id) {
+            const element = document.getElementById('checklist-' + id);
+            if (element) {
+                element.classList.toggle('expanded');
+            }
+        }
+        
+        function toggleRoomComplete(checkbox) {
+            const property = data.properties.find(p => p.id === currentPropertyId);
+            if (!property) return;
+            const room = property.rooms.find(r => r.id === currentRoomId);
+            if (!room) return;
+            
+            room.isComplete = checkbox.checked;
+            saveData();
+            renderRoomDetail();
+        }
+        
+        function updateRoomNotes() {
+            const property = data.properties.find(p => p.id === currentPropertyId);
+            if (!property) return;
+            const room = property.rooms.find(r => r.id === currentRoomId);
+            if (!room) return;
+            
+            room.notes = document.getElementById('room-notes').value;
+            saveData();
+        }
+        
+        function addDefect() {
+            const property = data.properties.find(p => p.id === currentPropertyId);
+            if (!property) return;
+            const room = property.rooms.find(r => r.id === currentRoomId);
+            if (!room) return;
+            
+            const category = document.getElementById('defect-category').value;
+            const severity = document.getElementById('defect-severity').value;
+            const description = document.getElementById('defect-description').value.trim();
+            const locationInRoom = document.getElementById('defect-location').value.trim();
+            
+            if (!description) {
+                alert('Please enter a description');
+                return;
+            }
+            
+            room.defects.push({
+                id: Date.now().toString(),
+                category,
+                severity,
+                description,
+                locationInRoom
+            });
+            
+            saveData();
+            closeModal('add-defect-modal');
+            renderRoomDetail();
+        }
+        
+        function deleteDefect(id) {
+            const property = data.properties.find(p => p.id === currentPropertyId);
+            if (!property) return;
+            const room = property.rooms.find(r => r.id === currentRoomId);
+            if (!room) return;
+            
+            room.defects = room.defects.filter(d => d.id !== id);
+            saveData();
+            renderRoomDetail();
+        }
+        
+        // ============ INITIALIZATION ============
+        document.addEventListener('DOMContentLoaded', () => {
+            loadData();
+            renderProperties();
+        });
+    </script>
+</body>
+</html>
